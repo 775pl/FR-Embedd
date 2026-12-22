@@ -1,7 +1,8 @@
 import type { Detection, Stream } from "./types.js";
 
 const HIGH_CONFIDENCE_PATTERNS: Array<[RegExp, string]> = [
-  [/\bVOSTFR\b/i, "VOSTFR"],
+  [/\bVO[ .-]?ST[ .-]?FR\b/i, "VOSTFR"],
+  [/\b(?:ST|SUBS?|SUBTITLES?|SOUS[ .-]?TITRES?)[ .:=+-]*(?:FR|FRA|FRE|FRENCH|FRAN[ÇC]AIS)\b/i, "French subtitles"],
   [/\bSUB[\s._-]?FRENCH\b/i, "SUBFRENCH"],
   [/\bFRENCH[\s._-]?SUBS?\b/i, "FRENCH SUB"],
   [/\bFR(?:ENCH)?[\s._-]?SUBS?\b/i, "FR SUB"],
@@ -65,7 +66,7 @@ function hasExternalFrenchSubtitle(stream: Stream): boolean {
 }
 
 export function detectFrenchEmbeddedSubs(stream: Stream): Detection {
-  const text = baseText(stream);
+  const text = baseText(stream).replaceAll("_", " ");
   let score = 0;
   const reasons: string[] = [];
 
@@ -103,3 +104,5 @@ export function detectFrenchEmbeddedSubs(stream: Stream): Detection {
   const confidence = score >= 60 ? "high" : score >= 15 ? "medium" : "none";
   return { score, confidence, reasons: [...new Set(reasons)] };
 }
+
+

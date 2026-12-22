@@ -1,9 +1,10 @@
 {
   "name": "stremio-fr-embedded-vercel",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Vercel-hosted Stremio proxy addon that robustly prioritizes French audio streams, then embedded French subtitles.",
+  "description": "Vercel-hosted Stremio proxy addon that separates French audio and French subtitles.",
   "scripts": {
+    "test": "tsc --noEmit false --outDir .test-build && node test.cjs",
     "dev": "vercel dev",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -19,3 +20,4 @@
     "node": ">=22"
   }
 }
+

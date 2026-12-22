@@ -1,6 +1,9 @@
 {
   "rewrites": [
+    {"source": "/stfr/manifest.json", "destination": "/api/manifest?mode=stfr"},
+    {"source": "/stfr/stream/:type/:id.json", "destination": "/api/stream?mode=stfr&type=:type&id=:id"},
     {"source": "/manifest.json", "destination": "/api/manifest"},
     {"source": "/stream/:type/:id.json", "destination": "/api/stream?type=:type&id=:id"}
   ]
 }
+

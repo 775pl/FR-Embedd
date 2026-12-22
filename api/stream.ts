@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { annotateFrenchAudio, annotateStreams, keepUnknown, prioritizeFrenchAudio, timeoutMs, upstreamAddons } from "../src/config.js";
+import { timeoutMs, upstreamAddons } from "../src/config.js";
 import { fetchAllUpstreams } from "../src/upstream.js";
 import { rankStreams } from "../src/rankStreams.js";
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -10,8 +10,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (upstreamAddons.length === 0) { console.warn("[config] No UPSTREAM_ADDONS configured in Vercel Environment Variables."); return res.status(200).json({streams:[],cacheMaxAge:0,staleRevalidate:0,staleError:0}); }
   try {
     const upstreamStreams = await fetchAllUpstreams(upstreamAddons,type,id,timeoutMs);
-    const streams = rankStreams(upstreamStreams,{keepUnknown,annotateStreams,prioritizeFrenchAudio,annotateFrenchAudio});
+    const streams = rankStreams(upstreamStreams, req.query.mode === "stfr" ? "stfr" : "vf");
     console.log(`[stream] ${type}/${id}: ${upstreamStreams.length} upstream -> ${streams.length} returned`);
     return res.status(200).json({streams,cacheMaxAge:0,staleRevalidate:0,staleError:0});
   } catch (error) { console.error("[stream] failed:", error); return res.status(200).json({streams:[],cacheMaxAge:0,staleRevalidate:0,staleError:0}); }
 }
+

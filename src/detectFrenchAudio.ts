@@ -8,6 +8,7 @@ const FRENCH_LANGUAGE_VALUES = new Set([
 // Keep these independent from subtitle detection: VOSTFR/SUBFRENCH must never become VF.
 const STRONG_RELEASE_PATTERNS: Array<[RegExp, number, string]> = [
   [/\bTRUE[\s._-]?FRENCH\b/i, 98, "TRUEFRENCH"],
+  [/\bVF\b/i, 82, "VF release tag"],
   [/\bVFF\b/i, 96, "VFF (France French dub)"],
   [/\bVFQ\b/i, 95, "VFQ (Québec French dub)"],
   [/\bVFI\b/i, 94, "VFI (international French dub)"],
@@ -24,12 +25,12 @@ const STRONG_RELEASE_PATTERNS: Array<[RegExp, number, string]> = [
 const CLEAN_FRENCH_RELEASE_PATTERNS: Array<[RegExp, number, string]> = [
   [/\bFRENCH\b/i, 78, "Standalone FRENCH release tag"],
   [/\bFRAN[ÇC]AIS\b/i, 76, "Standalone French release tag"],
-  [/\bVF\b/i, 82, "VF release tag"]
+
 ];
 
 const SUBTITLE_CONTEXT_PATTERNS = [
   /\bVOST(?:FR)?\b/i,
-  /\bVOSTFR\b/i,
+  /\bVO[ .-]?ST[ .-]?FR\b/i,
   /\bSUB(?:S|TITLE|TITLES)?[\s._:=+-]*(?:FR|FRA|FRE|FRENCH|FRAN[ÇC]AIS)\b/i,
   /\b(?:FR|FRA|FRE|FRENCH|FRAN[ÇC]AIS)[\s._:=+-]*(?:SUBS?|SUBTITLES?)\b/i,
   /\bSUB[\s._-]?FRENCH\b/i,
@@ -117,7 +118,7 @@ function maxPatternScore(text: string, patterns: Array<[RegExp, number, string]>
 }
 
 export function detectFrenchAudio(stream: Stream): Detection {
-  const text = baseText(stream);
+  const text = baseText(stream).replaceAll("_", " ");
   let score = 0;
   const reasons: string[] = [];
 
@@ -164,3 +165,5 @@ export function detectFrenchAudio(stream: Stream): Detection {
   const confidence = score >= 70 ? "high" : score >= 20 ? "medium" : "none";
   return { score, confidence, reasons: [...new Set(reasons)] };
 }
+
+
