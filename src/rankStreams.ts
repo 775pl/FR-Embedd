@@ -18,11 +18,19 @@ function compact({ stream, text, vo, resolution }: ReturnType<typeof classify>, 
   const size = text.match(/\b\d+(?:[.,]\d+)?\s*[GMT](?:i?B|o)\b/i)?.[0];
   const source = text.match(/\b(?:Blu[ .-]?Ray|WEB[ .-]?DL|WEBRip|HDTV|REMUX)\b/i)?.[0];
   const codec = text.match(/\b(?:HEVC|[hx]\.?26[45]|AV1)\b/i)?.[0];
-  const provider = stream.name?.split(/\r?\n/)[0].replace(/\b(?:2160|1440|1080|720|576|480)p?\b|\b(?:4K|VF|VOSTFR)\b/gi, "").trim();
-  const extra = /\b(?:bonus|extras?|featurette)\b/i.test(text) ? "Bonus" : "";
-  const details = [extra, source, codec, size].filter(Boolean).join(" · ");
-  const title = [provider, details].filter(Boolean).join("\n") ||
-    stream.title?.split("\n")[0] || stream.description?.split("\n")[0] || "Vidéo";
+  const provider = stream.name
+    ?.replace(/\b(?:2160|1440|1080|720|576|480)p?\b|\b(?:4K|VF|VOSTFR)\b/gi, "")
+    .replace(/\s+/g, " ").trim();
+  const filename = stream.behaviorHints?.filename;
+  const raw = stream.title?.trim().split(/\r?\n/)[0] ||
+    (typeof filename === "string" && filename.split(/[\\/]/).pop()) ||
+    stream.description?.trim().split(/\r?\n/)[0] || "";
+  const displayName = raw.replace(/\.(mkv|mp4|avi|m4v|webm)$/i, "")
+    .replace(/[._]+/g, " ")
+    .replace(/\b(?:VO[ -]?ST[ -]?FR|VF|STFR|4K|(?:2160|1440|1080|720|576|480)p|Blu[ -]?Ray|WEB[ -]?DL|WEBRip|HDTV|REMUX|HEVC|[hx] ?26[45]|AV1)\b/gi, "")
+    .replace(/\s+/g, " ").trim();
+  const details = [source, codec, size].filter(Boolean).join(" · ");
+  const title = [displayName, provider, details].filter(Boolean).join("\n") || raw || "Vidéo";
   return {
     ...stream,
     name: resolution ? label + "\n" + (resolution === 2160 ? "4K" : resolution + "p") : label,

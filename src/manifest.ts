@@ -1,5 +1,5 @@
 const common = {
-  version: "1.3.0",
+  version: "1.3.1",
   resources: ["stream"],
   types: ["movie", "series"],
   catalogs: [],
@@ -16,7 +16,7 @@ export const manifests = {
   stfr: {
     ...common,
     id: "dev.selmi.frembedded.stfr",
-    name: "Sous-titres FR",
+    name: "FR Embedded First",
     description: "VOSTFR en premier, puis vidéos avec sous-titres français sans indication de VO."
   }
 };
